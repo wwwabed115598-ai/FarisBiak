@@ -1,0 +1,183 @@
+.App {
+  text-align: center;
+  direction: rtl;
+}
+
+.App-logo {
+  height: 40vmin;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App-logo {
+    animation: App-logo-spin infinite 20s linear;
+  }
+}
+
+.App-header {
+  background-color: #282c34;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+  color: white;
+}
+
+.App-link {
+  color: #61dafb;
+}
+
+@keyframes App-logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+img {
+    width: 250px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 15px;
+}
+/* ======================================================= */
+/* Import Arabic Font */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+/* General */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Cairo', sans-serif !important;
+    background: #f5f7f4;
+    color: #C51F2B;
+}
+
+/* Main Container */
+.container {
+    width: 90%;
+    max-width: 1000px;
+    margin: 50px auto;
+}
+
+/* Accordion Card */
+.meal-accordion {
+    margin: 0 0 18px !important;
+    border: 1px solid #e6ebe5 !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(30, 60, 40, 0.04) !important;
+    transition: all 0.3s ease !important;
+}
+
+/* Remove MUI default line */
+.meal-accordion::before {
+    display: none;
+}
+
+/* Hover */
+.meal-accordion:hover {
+    border-color: #C51F2B !important;
+    box-shadow: 0 8px 22px rgba(30, 80, 45, 0.09) !important;
+    transform: translateY(-2px);
+}
+
+/* Accordion Header */
+.meal-summary {
+    min-height: 75px !important;
+    padding: 0 22px !important;
+    background: #ffffff;
+}
+
+/* Title */
+.meal-title {
+    font-family: 'Cairo', sans-serif !important;
+    font-size: 25px !important;
+    font-weight: 700 !important;
+    color: #C51F2B;
+}
+
+/* Expand Icon */
+.meal-summary .MuiAccordionSummary-expandIconWrapper {
+    color: #C51F2B;
+    background: #edf5ee;
+    border-radius: 50%;
+    padding: 7px;
+    transition: 0.3s ease;
+}
+
+.meal-summary .MuiAccordionSummary-expandIconWrapper.Mui-expanded {
+    background: #C51F2B;
+    color: white;
+}
+
+/* Details */
+.meal-details {
+    padding: 18px 25px 25px !important;
+    background: #fbfdfb;
+    border-top: 1px solid #edf1ed;
+    font-family: 'Cairo', sans-serif !important;
+}
+
+.meal-details p {
+    font-family: 'Cairo', sans-serif !important;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 2;
+    color: #eb5f68;
+}
+
+/* Responsive Tablet */
+@media (max-width: 768px) {
+    .container {
+        width: 94%;
+        margin: 30px auto;
+    }
+
+    .meal-summary {
+        min-height: 65px !important;
+        padding: 0 16px !important;
+    }
+
+    .meal-title {
+        font-size: 15px !important;
+    }
+}
+
+/* Responsive Mobile */
+@media (max-width: 480px) {
+    .container {
+        width: 95%;
+        margin: 20px auto;
+    }
+
+    .meal-accordion {
+        margin-bottom: 12px !important;
+        border-radius: 11px !important;
+    }
+
+    .meal-summary {
+        min-height: 58px !important;
+        padding: 0 12px !important;
+    }
+
+    .meal-title {
+        font-size: 14px !important;
+    }
+
+    .meal-details {
+        padding: 14px !important;
+    }
+
+    .meal-details p {
+        font-size: 13px;
+        line-height: 1.9;
+    }
+}

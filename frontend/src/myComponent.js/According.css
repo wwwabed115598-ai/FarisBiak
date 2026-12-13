@@ -1,0 +1,111 @@
+.fb-meal.MuiAccordion-root {
+  border: 1px solid var(--fb-line);
+  border-radius: 20px !important;
+  background: #fff;
+  overflow: hidden;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.fb-meal.MuiAccordion-root::before {
+  display: none;
+}
+
+.fb-meal.MuiAccordion-root:hover {
+  border-color: #e3b9bd;
+}
+
+.fb-meal.Mui-expanded {
+  border-color: var(--fb-red);
+  box-shadow: 0 22px 36px -28px rgba(200, 32, 50, 0.7);
+}
+
+.fb-meal-summary.MuiAccordionSummary-root {
+  min-height: 74px;
+  padding: 0 18px;
+}
+
+.fb-meal-summary .MuiAccordionSummary-content {
+  align-items: center;
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.fb-meal-mark {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--fb-red-soft);
+  color: var(--fb-red);
+  font-family: var(--fb-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  padding-bottom: 3px;
+  box-sizing: border-box;
+  transition: background 0.25s, color 0.25s;
+}
+
+.fb-meal.Mui-expanded .fb-meal-mark {
+  background: var(--fb-red);
+  color: #fff;
+}
+
+.fb-meal-title.MuiTypography-root {
+  font-family: var(--fb-font-display) !important;
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  color: var(--fb-ink);
+}
+
+.fb-meal-summary .MuiAccordionSummary-expandIconWrapper {
+  color: var(--fb-ink-2);
+}
+
+.fb-meal-details.MuiAccordionDetails-root {
+  padding: 0 20px 20px 20px;
+}
+
+.fb-meal-desc {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--fb-paper);
+  color: var(--fb-ink-2);
+  font-size: 15px;
+  line-height: 2.1;
+}
+
+.fb-meal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .fb-meal-summary.MuiAccordionSummary-root {
+    min-height: 66px;
+    padding: 0 12px;
+  }
+
+  .fb-meal-mark {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    font-size: 21px;
+  }
+
+  .fb-meal-title.MuiTypography-root {
+    font-size: 18px !important;
+  }
+
+  .fb-meal-details.MuiAccordionDetails-root {
+    padding: 0 12px 14px;
+  }
+
+  .fb-meal-desc {
+    font-size: 14px;
+    padding: 12px 14px;
+  }
+}

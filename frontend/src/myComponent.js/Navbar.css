@@ -1,0 +1,317 @@
+/* ---------- الشريط العلوي ---------- */
+.navbar {
+  top: 12px !important;
+  width: 100%;
+  margin: 12px auto 18px;
+  background: rgba(255, 255, 255, 0.86) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: var(--fb-ink) !important;
+  border: 1px solid var(--fb-line);
+  border-radius: 20px !important;
+  box-shadow: var(--fb-shadow) !important;
+  direction: rtl;
+  /* الشريط يقيس عرضه هو (لا عرض الشاشة)، فيتكيّف مهما كان عرض الصفحة حوله */
+  container-type: inline-size;
+  container-name: navbar;
+}
+
+.navbar-toolbar {
+  min-height: 76px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 16px;
+  padding: 0 14px !important;
+}
+
+/* ---------- الشعار ---------- */
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: var(--fb-red);
+  color: #fff;
+  border-radius: 14px;
+  font-family: var(--fb-font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 20px -8px rgba(200, 32, 50, 0.8);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.brand-name {
+  color: var(--fb-ink) !important;
+  font-family: var(--fb-font-display) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap;
+}
+
+.brand-subtitle {
+  color: var(--fb-muted) !important;
+  font-size: 11px !important;
+}
+
+/* ---------- الروابط + الأزرار في صف واحد ---------- */
+.navbar-desktop-links {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+
+.navbar-item {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  color: var(--fb-ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 12px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.navbar-item:hover {
+  color: var(--fb-red);
+  background: var(--fb-red-soft);
+}
+
+.navbar-item.active {
+  color: #fff;
+  background: var(--fb-ink);
+}
+
+/* مجموعة الأزرار (تثبيت + إدارة) بفاصل رفيع عن الروابط */
+.navbar-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 10px;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--fb-line);
+}
+
+.nav-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--fb-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--fb-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.nav-admin-btn:hover {
+  border-color: var(--fb-ink);
+}
+
+.nav-admin-btn.is-admin {
+  background: var(--fb-basil-soft);
+  border-color: #b9dcc7;
+  color: var(--fb-basil);
+}
+
+.nav-admin-btn.is-install {
+  background: var(--fb-red-soft);
+  border-color: #f1c4c8;
+  color: var(--fb-red-deep);
+}
+
+.admin-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--fb-basil);
+}
+
+/* ---------- زر القائمة للجوال ---------- */
+.navbar-menu-button {
+  display: none !important;
+  color: var(--fb-ink) !important;
+  background: var(--fb-paper) !important;
+  border-radius: 13px !important;
+  padding: 10px !important;
+}
+
+/* ---------- القائمة الجانبية ---------- */
+.navbar-drawer {
+  width: 320px;
+  max-width: 86vw;
+  background: #fff !important;
+  direction: rtl;
+}
+
+.drawer-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px 18px;
+  box-sizing: border-box;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--fb-line);
+}
+
+.drawer-close {
+  background: var(--fb-paper) !important;
+  border-radius: 12px !important;
+  color: var(--fb-ink) !important;
+}
+
+.drawer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-link {
+  padding: 15px 16px;
+  text-decoration: none;
+  color: var(--fb-ink-2);
+  border: 1px solid var(--fb-line);
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.drawer-link:hover {
+  background: var(--fb-red-soft);
+  border-color: #f1c4c8;
+  color: var(--fb-red);
+}
+
+.drawer-link.active {
+  background: var(--fb-ink);
+  border-color: var(--fb-ink);
+  color: #fff;
+}
+
+.drawer-footer {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--fb-line);
+}
+
+.drawer-admin {
+  width: 100%;
+  min-height: 46px;
+  font-size: 14px;
+}
+
+/* ---------- التكيّف حسب عرض الشريط نفسه ---------- */
+
+/* عرض متوسط: نضغط الروابط ونحوّل الأزرار إلى أيقونات (الاسم يظهر عند التمرير) */
+@container navbar (max-width: 1220px) {
+  .navbar-item {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+
+  .navbar-desktop-links .nav-btn-label {
+    display: none;
+  }
+
+  .navbar-desktop-links .nav-admin-btn {
+    width: 42px;
+    padding: 0;
+  }
+
+  .navbar-actions {
+    margin-inline-start: 6px;
+    padding-inline-start: 8px;
+  }
+}
+
+/* عرض ضيق: كل الروابط والأزرار تنتقل إلى القائمة الجانبية */
+@container navbar (max-width: 1010px) {
+  .navbar-desktop-links {
+    display: none !important;
+  }
+
+  .navbar-menu-button {
+    display: flex !important;
+  }
+}
+
+/* احتياط للمتصفحات القديمة التي لا تدعم container queries */
+@media (max-width: 960px) {
+  .navbar {
+    border-radius: 16px !important;
+  }
+
+  .navbar-toolbar {
+    min-height: 66px !important;
+  }
+
+  .navbar-desktop-links {
+    display: none !important;
+  }
+
+  .navbar-menu-button {
+    display: flex !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 26px;
+  }
+
+  .brand-name {
+    font-size: 21px !important;
+  }
+
+  .drawer-content {
+    padding: 20px 16px;
+  }
+
+  .navbar-drawer {
+    width: 290px;
+  }
+}

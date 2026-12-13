@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+:root {
+  --fb-ink: #1f1315;
+  --fb-ink-2: #3a2a2e;
+  --fb-red: #c82032;
+  --fb-red-deep: #9a1626;
+  --fb-red-soft: #fdeceb;
+  --fb-paper: #f3f1ef;
+  --fb-card: #ffffff;
+  --fb-line: #e6dfdb;
+  --fb-muted: #76696c;
+  --fb-basil: #2e6b4a;
+  --fb-basil-soft: #e5f1ea;
+  --fb-amber: #a86a0c;
+  --fb-amber-soft: #fcf0d6;
+  --fb-font-display: 'El Messiri', 'Cairo', sans-serif;
+  --fb-font-body: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+  --fb-shadow: 0 1px 0 rgba(31, 19, 21, 0.04), 0 14px 34px -20px rgba(31, 19, 21, 0.4);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--fb-paper);
+  color: var(--fb-ink);
+  font-family: var(--fb-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+.MuiTypography-root,
+.MuiButton-root,
+.MuiChip-root,
+.MuiDialog-root,
+.MuiAlert-root {
+  font-family: var(--fb-font-body) !important;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(200, 32, 50, 0.45);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

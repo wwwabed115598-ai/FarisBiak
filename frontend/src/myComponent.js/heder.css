@@ -1,0 +1,84 @@
+
+.page-header {
+    text-align: center;
+    direction: rtl;
+    padding: 40px 20px;
+    margin: 30px auto 40px;
+    max-width: 1000px;
+    background: linear-gradient(135deg, #ffffff, #f0f6f0);
+    border: 1px solid #e1ebe1;
+    border-radius: 22px;
+    box-shadow: 0 8px 25px rgba(35, 75, 50, 0.07);
+    font-family: 'Cairo', sans-serif;
+}
+
+.header-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #C51F2B;
+    color: white;
+    border-radius: 18px;
+}
+
+.header-icon svg {
+    font-size: 34px;
+}
+
+.page-header h1 {
+    color: #C51F2B;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 10px 0;
+}
+
+.page-header h2 {
+    color: #C51F2B;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 5px 0;
+}
+
+.header-line {
+    width: 75px;
+    height: 4px;
+    background: #C51F2B;
+    border-radius: 10px;
+    margin: 18px auto;
+}
+
+.page-header p {
+    color: #C51F2B;
+    font-size: 15px;
+    margin: 0;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .page-header {
+        padding: 28px 14px;
+        margin: 20px auto 25px;
+        border-radius: 16px;
+    }
+
+    .header-icon {
+        width: 55px;
+        height: 55px;
+    }
+
+    .page-header h1 {
+        font-size: 22px;
+    }
+
+    .page-header h2 {
+        font-size: 18px;
+    }
+
+    .page-header p {
+        font-size: 13px;
+        line-height: 1.8;
+    }
+}

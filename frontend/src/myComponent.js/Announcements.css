@@ -1,0 +1,207 @@
+.fb-news {
+  direction: rtl;
+  max-width: 980px;
+  margin: 0 auto;
+  padding-bottom: 60px;
+  font-family: var(--fb-font-body);
+}
+
+.fb-tickets {
+  display: grid;
+  gap: 18px;
+}
+
+/* ---------- التذكرة: بطاقة مثقوبة بالجانب كتذاكر المطبخ ---------- */
+.fb-ticket {
+  --tone: var(--fb-basil);
+  --tone-soft: var(--fb-basil-soft);
+  display: flex;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: var(--fb-shadow);
+}
+
+.fb-ticket.is-important {
+  --tone: var(--fb-amber);
+  --tone-soft: var(--fb-amber-soft);
+}
+
+.fb-ticket.is-alert {
+  --tone: var(--fb-red);
+  --tone-soft: var(--fb-red-soft);
+}
+
+.fb-ticket-stub {
+  position: relative;
+  flex: 0 0 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 24px 12px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  border-radius: 22px 0 0 22px;
+  border-inline-end: 2px dashed color-mix(in srgb, var(--tone) 35%, transparent);
+}
+
+/* قطعتا الثقب أعلى وأسفل خط التمزيق */
+.fb-ticket-stub::before,
+.fb-ticket-stub::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--fb-paper);
+}
+
+.fb-ticket-stub::before {
+  top: -11px;
+}
+
+.fb-ticket-stub::after {
+  bottom: -11px;
+}
+
+.fb-stub-day {
+  font-family: var(--fb-font-display);
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.fb-stub-month {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fb-stub-year {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.fb-ticket-body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 24px 28px;
+}
+
+.fb-ticket-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.fb-ticket-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--tone);
+  color: #fff;
+}
+
+.fb-ticket-icon svg {
+  font-size: 23px;
+}
+
+.fb-ticket-top h3 {
+  flex: 1 1 200px;
+  margin: 0;
+  font-family: var(--fb-font-display);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--fb-ink);
+}
+
+.fb-tag {
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fb-ticket-text {
+  margin: 0;
+  color: var(--fb-ink-2);
+  font-size: 15px;
+  line-height: 2.1;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.fb-ticket-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--fb-line);
+}
+
+@media (max-width: 640px) {
+  .fb-ticket {
+    flex-direction: column;
+  }
+
+  .fb-ticket-stub {
+    flex: none;
+    flex-direction: row;
+    gap: 10px;
+    padding: 14px 20px;
+    border-radius: 22px 22px 0 0;
+    border-inline-end: 0;
+    border-bottom: 2px dashed color-mix(in srgb, var(--tone) 35%, transparent);
+  }
+
+  .fb-ticket-stub::before,
+  .fb-ticket-stub::after {
+    inset-inline-end: auto;
+    top: auto;
+    bottom: -11px;
+  }
+
+  .fb-ticket-stub::before {
+    right: -11px;
+  }
+
+  .fb-ticket-stub::after {
+    left: -11px;
+  }
+
+  .fb-stub-day {
+    font-size: 34px;
+  }
+
+  .fb-ticket-body {
+    padding: 20px 18px;
+  }
+
+  .fb-ticket-top h3 {
+    font-size: 20px;
+  }
+
+  .fb-ticket-text {
+    font-size: 14px;
+  }
+}
+
+.fb-share {
+  min-height: 38px;
+  padding: 0 14px;
+  margin-inline-end: auto;
+}
+
+.fb-share svg {
+  color: #1f9d55;
+}
