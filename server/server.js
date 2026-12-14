@@ -1,4 +1,6 @@
 require('dotenv').config();
+const dns = require('node:dns');
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 const express = require('express');
 const cors = require('cors');
@@ -47,18 +49,18 @@ async function main() {
   app.use(notFound);
   app.use(errorHandler);
 
-  await connectDB(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/faris-baik');
-  console.log('تم الاتصال بقاعدة البيانات MongoDB');
+  await connectDB(process.env.MONGO_URI);
+  console.log('connect to MongoDB...');
 
   if (await seedIfFirstRun()) {
     console.log('تمت تعبئة قاعدة البيانات بالبيانات الأولية.');
   }
 
   const port = Number(process.env.PORT) || 5000;
-  app.listen(port, () => console.log(`الخادم يعمل على http://localhost:${port}`));
+  app.listen(port, () => console.log(` server is runing in http://localhost:${port}`));
 }
 
 main().catch((err) => {
-  console.error('تعذّر تشغيل الخادم:', err.message);
+  console.error('  failed run the serve..:', err.message);
   process.exit(1);
 });
