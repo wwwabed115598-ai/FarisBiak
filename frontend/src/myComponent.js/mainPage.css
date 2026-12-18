@@ -188,9 +188,9 @@
   grid-column: span 2;
 }
 
-.services-grid > *:nth-child(n + 4) {
+/* .services-grid > *:nth-child(n + 4) {
   grid-column: span 3;
-}
+} */
 
 .service-link {
   display: block;

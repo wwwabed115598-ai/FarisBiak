@@ -26,6 +26,7 @@ const navLinks = [
     { title: "جدول دوام الموظفين", path: "/employeesSchedule" },
     { title: "تعليمات إدارية", path: "/roles" },
     { title: "الإعلانات", path: "/addes" },
+    { title: "آراء وانتقادات", path: "/feedback" },
 ];
 
 export default function Navbar() {

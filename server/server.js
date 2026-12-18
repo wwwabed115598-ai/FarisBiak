@@ -42,6 +42,7 @@ async function main() {
   app.use('/api/schedule', require('./src/routes/schedule'));
   app.use('/api/announcements', require('./src/routes/announcements'));
   app.use('/api/meals', require('./src/routes/meals'));
+  app.use('/api/feedback', require('./src/routes/feedback'));
   app.use('/api/desserts', require('./src/routes/desserts'));
   app.use('/api/instructions', require('./src/routes/instructions'));
   app.use('/api/employees', require('./src/routes/employees'));

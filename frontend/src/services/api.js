@@ -8,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 
-let onUnauthorized = () => {};
+let onUnauthorized = () => { };
 export const setUnauthorizedHandler = (fn) => {
   onUnauthorized = fn;
 };
@@ -83,4 +83,9 @@ export const api = {
   createInstruction: (data) => request('/instructions', { method: 'POST', body: data, auth: true }),
   updateInstruction: (id, data) => request(`/instructions/${id}`, { method: 'PUT', body: data, auth: true }),
   deleteInstruction: (id) => request(`/instructions/${id}`, { method: 'DELETE', auth: true }),
+  getFeedback: (params) => request(`/feedback?${new URLSearchParams(params)}`, { auth: Boolean(getToken()) }),
+  
+  getFeedbackSummary: () => request('/feedback/summary', { auth: Boolean(getToken()) }),
+  createFeedback: (data) => request('/feedback', { method: 'POST', body: data }),
+  deleteFeedback: (id) => request(`/feedback/${id}`, { method: 'DELETE', auth: true }),
 };

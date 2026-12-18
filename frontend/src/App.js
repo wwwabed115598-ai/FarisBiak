@@ -12,6 +12,7 @@ import ScrollToTop from './myComponent.js/ScrollToTop';
 import { useEffect } from 'react';
 import { AppProvider } from './context/AppContext';
 import { registerSW } from './registerSW';
+import Feedback from './myComponent.js/Feedback';
 
 function App() {
   useEffect(() => { registerSW(); }, []);
@@ -29,6 +30,7 @@ function App() {
             <Route path='/employeesSchedule' element={<EmployeesSchedule />} />
             <Route path='/roles' element={<Roles />} />
             <Route path='/addes' element={<Announcements />} />
+            <Route path='/feedback' element={<Feedback />} />
           </Routes>
         </div>
       </div>

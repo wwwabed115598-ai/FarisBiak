@@ -6,6 +6,7 @@ import {
     Card,
     Typography,
 } from "@mui/material";
+import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 
 import RestaurantIcon from "@mui/icons-material/Restaurant";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
@@ -39,12 +40,12 @@ const services = [
         number: "03",
     },
     {
-    title: "مكونات الحلويات الغربية ",
-    description: " مكونات الحلويات ونكهاتها المميزة.  ",
-    path: "/desserts",
-    icon: <CakeIcon />,
-    number: "05",
-},
+        title: "مكونات الحلويات الغربية ",
+        description: " مكونات الحلويات ونكهاتها المميزة.  ",
+        path: "/desserts",
+        icon: <CakeIcon />,
+        number: "05",
+    },
     {
         title: "الإعلانات",
         description: "آخر الأخبار والتحديثات والتنبيهات",
@@ -52,7 +53,14 @@ const services = [
         icon: <CampaignIcon />,
         number: "04",
     },
-    
+    {
+        title: "آراء وانتقادات",
+        description: "آراء الموظفين وملاحظات الزبائن",
+        path: "/feedback",
+        icon: <ForumOutlinedIcon />,
+        number: "06",
+    },
+
 ];
 
 export default function MainPage() {
@@ -123,93 +131,93 @@ export default function MainPage() {
                 <Box className="services-grid">
 
                     {services.map((service) => (
-    service.disabled ? (
-        <div
-            key={service.number}
-            className="service-link disabled-service"
-        >
-            <Card className="service-card" elevation={0}>
+                        service.disabled ? (
+                            <div
+                                key={service.number}
+                                className="service-link disabled-service"
+                            >
+                                <Card className="service-card" elevation={0}>
 
-                <div className="service-card-top">
-                    <div className="service-icon">
-                        {service.icon}
-                    </div>
+                                    <div className="service-card-top">
+                                        <div className="service-icon">
+                                            {service.icon}
+                                        </div>
 
-                    <span className="service-number">
-                        {service.number}
-                    </span>
-                </div>
+                                        <span className="service-number">
+                                            {service.number}
+                                        </span>
+                                    </div>
 
-                <div className="service-card-content">
-                    <Typography
-                        component="h3"
-                        className="service-title"
-                    >
-                        {service.title}
-                    </Typography>
+                                    <div className="service-card-content">
+                                        <Typography
+                                            component="h3"
+                                            className="service-title"
+                                        >
+                                            {service.title}
+                                        </Typography>
 
-                    <Typography className="service-description">
-                        {service.description}
-                    </Typography>
-                </div>
+                                        <Typography className="service-description">
+                                            {service.description}
+                                        </Typography>
+                                    </div>
 
-                <div className="service-card-footer">
-                    <span className="service-access">
-                        قريباً
-                    </span>
+                                    <div className="service-card-footer">
+                                        <span className="service-access">
+                                            قريباً
+                                        </span>
 
-                    <div className="service-arrow">
-                        <LockIcon />
-                    </div>
-                </div>
+                                        <div className="service-arrow">
+                                            <LockIcon />
+                                        </div>
+                                    </div>
 
-            </Card>
-        </div>
-    ) : (
-        <Link
-            to={service.path}
-            className="service-link"
-            key={service.path}
-        >
-            <Card className="service-card" elevation={0}>
+                                </Card>
+                            </div>
+                        ) : (
+                            <Link
+                                to={service.path}
+                                className="service-link"
+                                key={service.path}
+                            >
+                                <Card className="service-card" elevation={0}>
 
-                <div className="service-card-top">
-                    <div className="service-icon">
-                        {service.icon}
-                    </div>
+                                    <div className="service-card-top">
+                                        <div className="service-icon">
+                                            {service.icon}
+                                        </div>
 
-                    <span className="service-number">
-                        {service.number}
-                    </span>
-                </div>
+                                        <span className="service-number">
+                                            {service.number}
+                                        </span>
+                                    </div>
 
-                <div className="service-card-content">
-                    <Typography
-                        component="h3"
-                        className="service-title"
-                    >
-                        {service.title}
-                    </Typography>
+                                    <div className="service-card-content">
+                                        <Typography
+                                            component="h3"
+                                            className="service-title"
+                                        >
+                                            {service.title}
+                                        </Typography>
 
-                    <Typography className="service-description">
-                        {service.description}
-                    </Typography>
-                </div>
+                                        <Typography className="service-description">
+                                            {service.description}
+                                        </Typography>
+                                    </div>
 
-                <div className="service-card-footer">
-                    <span className="service-access">
-                        استكشف القسم
-                    </span>
+                                    <div className="service-card-footer">
+                                        <span className="service-access">
+                                            استكشف القسم
+                                        </span>
 
-                    <div className="service-arrow">
-                        <ArrowBackIosNewIcon />
-                    </div>
-                </div>
+                                        <div className="service-arrow">
+                                            <ArrowBackIosNewIcon />
+                                        </div>
+                                    </div>
 
-            </Card>
-        </Link>
-    )
-))}
+                                </Card>
+                            </Link>
+                        )
+                    ))}
 
                 </Box>
 

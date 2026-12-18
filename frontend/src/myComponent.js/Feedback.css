@@ -1,0 +1,530 @@
+.fb-fd {
+  direction: rtl;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-bottom: 70px;
+  font-family: var(--fb-font-body);
+}
+
+/* ---------- التبويبان ---------- */
+.fb-fd-tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 5px;
+  border: 1px solid var(--fb-line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.fb-fd-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--fb-ink-2);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.fb-fd-tabs button:hover {
+  background: var(--fb-paper);
+}
+
+.fb-fd-tabs button.is-on {
+  background: var(--fb-ink);
+  color: #fff;
+}
+
+.fb-fd-tabs button span {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fb-red-soft);
+  color: var(--fb-red-deep);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.fb-fd-tabs button.is-on span {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+/* ---------- التخطيط ---------- */
+.fb-fd-layout {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.fb-fd-side {
+  position: sticky;
+  top: 108px;
+}
+
+/* ---------- نموذج الكتابة ---------- */
+.fb-fd-composer {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--fb-line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--fb-shadow);
+}
+
+.fb-fd-composer h2 {
+  margin: 0;
+  font-family: var(--fb-font-display);
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.fb-fd-hint {
+  margin: -8px 0 0;
+  color: var(--fb-muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+small.fb-fd-hint {
+  margin: 0;
+}
+
+.fb-fd-field {
+  display: grid;
+  gap: 8px;
+}
+
+.fb-fd-label {
+  color: var(--fb-ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fb-fd-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.fb-fd-send {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* خيار ثنائي (مجهول / باسمي، الصالة) */
+.fb-fd-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--fb-paper);
+}
+
+.fb-fd-seg button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fb-ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.fb-fd-seg button svg {
+  font-size: 18px;
+}
+
+.fb-fd-seg button.is-on {
+  background: #fff;
+  color: var(--fb-red-deep);
+  box-shadow: 0 1px 3px rgba(31, 19, 21, 0.14);
+}
+
+.fb-fd-seg button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fb-fd-place {
+  display: grid;
+  gap: 8px;
+}
+
+.fb-fd-table {
+  min-height: 44px;
+  padding: 9px 14px;
+}
+
+/* أقراص التصنيف */
+.fb-fd-chipset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fb-fd-chipset button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1.5px solid var(--fb-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--fb-ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.fb-fd-chipset button:hover {
+  border-color: var(--fb-ink);
+}
+
+.fb-fd-chipset button.is-on {
+  border-color: var(--fb-ink);
+  background: var(--fb-ink);
+  color: #fff;
+}
+
+/* ---------- النجوم ---------- */
+.fb-fd-stars {
+  display: inline-flex;
+  color: #e8a317;
+}
+
+.fb-fd-stars svg {
+  font-size: 20px;
+}
+
+.fb-fd-stars.is-lg svg {
+  font-size: 26px;
+}
+
+.fb-fd-stars .is-empty {
+  color: #d9d0cb;
+}
+
+.fb-fd-starinput {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.fb-fd-starinput button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #cdbfb9;
+  cursor: pointer;
+  transition: transform 0.15s, color 0.15s;
+}
+
+.fb-fd-starinput button svg {
+  font-size: 32px;
+}
+
+.fb-fd-starinput button:hover {
+  transform: scale(1.12);
+}
+
+.fb-fd-starinput button.is-on {
+  color: #e8a317;
+}
+
+.fb-fd-rate-word {
+  margin-inline-start: 10px;
+  color: var(--fb-ink-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------- ملخص التقييم ---------- */
+.fb-fd-summary {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 16px;
+  padding: 22px 26px;
+  border: 1px solid var(--fb-line);
+  border-radius: 24px;
+  background: #fff;
+}
+
+.fb-fd-avg {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 120px;
+}
+
+.fb-fd-avg strong {
+  font-family: var(--fb-font-display);
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--fb-ink);
+}
+
+.fb-fd-avg span {
+  color: var(--fb-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fb-fd-bars {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+
+.fb-fd-bar {
+  display: grid;
+  grid-template-columns: 14px 1fr 30px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--fb-muted);
+}
+
+.fb-fd-bar span {
+  font-weight: 700;
+}
+
+.fb-fd-bar em {
+  font-style: normal;
+  text-align: left;
+}
+
+.fb-fd-bar div {
+  height: 9px;
+  border-radius: 99px;
+  background: var(--fb-paper);
+  overflow: hidden;
+}
+
+.fb-fd-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #e8a317;
+}
+
+/* ---------- التصفية ---------- */
+.fb-fd-filters {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.fb-fd-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--fb-ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fb-fd-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--fb-red);
+}
+
+/* ---------- البطاقات ---------- */
+.fb-fd-feed {
+  display: grid;
+  gap: 12px;
+}
+
+.fb-fd-card {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--fb-line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.fb-fd-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.fb-fd-card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.fb-fd-card header strong {
+  font-size: 15.5px;
+  color: var(--fb-ink);
+}
+
+.fb-fd-card time {
+  margin-inline-start: auto;
+  color: var(--fb-muted);
+  font-size: 12.5px;
+}
+
+.fb-fd-card p {
+  margin: 0;
+  color: var(--fb-ink-2);
+  font-size: 15px;
+  line-height: 2;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.fb-fd-card footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.fb-fd-card footer span {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--fb-paper);
+  color: var(--fb-ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.fb-fd-del {
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+.fb-fd-avatar {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--fb-red-soft);
+  color: var(--fb-red);
+  font-family: var(--fb-font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.fb-fd-avatar.is-anon {
+  background: var(--fb-paper);
+  color: var(--fb-muted);
+}
+
+.fb-fd-cat {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--fb-paper);
+  color: var(--fb-ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* لون جانبي حسب التقييم */
+.fb-fd-card.is-customer {
+  border-inline-start: 5px solid var(--tone, var(--fb-line));
+}
+
+.fb-fd-card.is-good {
+  --tone: var(--fb-basil);
+}
+
+.fb-fd-card.is-mid {
+  --tone: #e8a317;
+}
+
+.fb-fd-card.is-bad {
+  --tone: var(--fb-red);
+}
+
+.fb-fd-more {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* ---------- جوال / تابلت ---------- */
+@media (max-width: 960px) {
+  .fb-fd-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .fb-fd-side {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .fb-fd-tabs {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .fb-fd-tabs button {
+    flex: 1;
+    justify-content: center;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .fb-fd-composer {
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+
+  .fb-fd-summary {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 18px 16px;
+  }
+
+  .fb-fd-card {
+    padding: 15px 14px;
+    gap: 11px;
+  }
+
+  .fb-fd-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
+  }
+
+  .fb-fd-card p {
+    font-size: 14px;
+  }
+}
