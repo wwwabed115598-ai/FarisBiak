@@ -221,12 +221,12 @@ const HallDistributionCard = ({ locations = [], employees = [], me, isAdmin, not
                 )}
 
                 <div className="fb-hd-assignment">
-                    <strong>التكليف</strong>
+                    <strong>دعم و إسناد</strong>
                     {editing ? (
                         <textarea
                             value={hall.assignment || ""}
                             onChange={(e) => updateHall(hallKey, "assignment", e.target.value)}
-                            placeholder="أسماء الموظفين المكلفين..."
+                            placeholder="أسماء الموظفين ..."
                             rows={2}
                         />
                     ) : (
