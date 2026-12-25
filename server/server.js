@@ -46,7 +46,7 @@ async function main() {
   app.use('/api/desserts', require('./src/routes/desserts'));
   app.use('/api/instructions', require('./src/routes/instructions'));
   app.use('/api/employees', require('./src/routes/employees'));
-
+  app.use('/api/hall-distribution', require('./src/routes/hallDistribution'));
   app.use(notFound);
   app.use(errorHandler);
 

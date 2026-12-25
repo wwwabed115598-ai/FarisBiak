@@ -6,6 +6,7 @@ import AddIcon from "@mui/icons-material/Add";
 import CheckIcon from "@mui/icons-material/Check";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import HallDistributionCard from "./HallDistributionCard";
 
 import PageBanner from "./PageBanner";
 import EmployeesDialog from "./EmployeesDialog";
@@ -332,24 +333,31 @@ const EmployeesSchedule = () => {
                                 </button>
                             </div>
                         ) : (
-                            <div className="fb-locations">
-                                <div className="fb-loc-card">
-                                    <h3>صالة العائلات</h3>
-                                    <div className="fb-chips">
-                                        {view.locations.filter((l) => l.family).map((l, i) => (
-                                            <span className={`fb-chip ${me && employeesInCell(l.family, employees).has(me.id) ? "is-me" : ""}`} key={i}>{l.family}</span>
-                                        ))}
-                                    </div>
-                                </div>
-                                <div className="fb-loc-card">
-                                    <h3>صالة الشباب</h3>
-                                    <div className="fb-chips">
-                                        {view.locations.filter((l) => l.youth).map((l, i) => (
-                                            <span className={`fb-chip ${me && employeesInCell(l.youth, employees).has(me.id) ? "is-me" : ""}`} key={i}>{l.youth}</span>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
+                            // <div className="fb-locations">
+                            //     <div className="fb-loc-card">
+                            //         <h3>صالة العائلات</h3>
+                            //         <div className="fb-chips">
+                            //             {view.locations.filter((l) => l.family).map((l, i) => (
+                            //                 <span className={`fb-chip ${me && employeesInCell(l.family, employees).has(me.id) ? "is-me" : ""}`} key={i}>{l.family}</span>
+                            //             ))}
+                            //         </div>
+                            //     </div>
+                            //     <div className="fb-loc-card">
+                            //         <h3>صالة الشباب</h3>
+                            //         <div className="fb-chips">
+                            //             {view.locations.filter((l) => l.youth).map((l, i) => (
+                            //                 <span className={`fb-chip ${me && employeesInCell(l.youth, employees).has(me.id) ? "is-me" : ""}`} key={i}>{l.youth}</span>
+                            //             ))}
+                            //         </div>
+                            //     </div>
+                            // </div>
+                            <HallDistributionCard
+                                locations={view.locations}
+                                employees={employees}
+                                me={me}
+                                isAdmin={isAdmin}
+                                notify={notify}
+                            />
                         )}
 
                         {/* ---------- شريط الحفظ ---------- */}
