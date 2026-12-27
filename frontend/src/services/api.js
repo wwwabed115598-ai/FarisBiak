@@ -88,23 +88,7 @@ export const api = {
   getFeedbackSummary: () => request('/feedback/summary', { auth: Boolean(getToken()) }),
   createFeedback: (data) => request('/feedback', { method: 'POST', body: data }),
   deleteFeedback: (id) => request(`/feedback/${id}`, { method: 'DELETE', auth: true }),
-  // Hall Distribution
-  getHallDistribution: (date) =>
-    request(
-      `/hall-distribution${date ? `?date=${encodeURIComponent(date)}` : ""}`
-    ),
-
-  saveHallDistribution: (data) =>
-    request("/hall-distribution", {
-      method: "PUT",
-      body: data,
-      auth: true,
-    }),
-
-  deleteHallDistribution: (date) =>
-    request(`/hall-distribution/${encodeURIComponent(date)}`, {
-      method: "DELETE",
-      auth: true,
-    }),
+  getSectors: () => request('/sectors'),
+  saveSectors: (data) => request('/sectors', { method: 'PUT', body: data, auth: true }),
     
 };

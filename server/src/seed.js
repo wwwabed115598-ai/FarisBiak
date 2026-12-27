@@ -4,6 +4,7 @@ const Meal = require('./models/Meal');
 const Meta = require('./models/Meta');
 const Instruction = require('./models/Instruction');
 const Employee = require('./models/Employee');
+const SectorPlan = require('./models/SectorPlan');
 const instructionsSeed = require('./data/instructions.seed.json');
 
 const scheduleSeed = {
@@ -71,6 +72,20 @@ const employeesSeed = [
   { name: 'عماد موسى', aliases: ['عماد'] },
 ];
 
+// قطاعات الصالات (الطاولة 9 كانت خطأ مطبعي والمقصود 39)
+const sectorPlanSeed = {
+  key: 'main',
+  sectors: [
+    { code: 'y1', hall: 'youth', name: 'القطاع 1', tables: ['1', '2', '3', '4', '5', '6'] },
+    { code: 'y2', hall: 'youth', name: 'القطاع 2', tables: ['7', '8', '9', '10', '11', '12'] },
+    { code: 'f1', hall: 'family', name: 'القطاع 1', tables: ['20', '21', '22', '23', '24', '25', '33', '34', '40'] },
+    { code: 'f2', hall: 'family', name: 'القطاع 2', tables: ['26', '31', '32', '35', '36'] },
+    { code: 'f3', hall: 'family', name: 'القطاع 3', tables: ['27', '28', '29', '30', '37', '38', '39'] },
+  ],
+  // أيام الدوام بلا تعيينات، تُعبّأ من وضع الإدارة
+  days: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'].map((day) => ({ day, assign: [], support: [] })),
+};
+
 // كل مجموعة بيانات تُعبّأ مرة واحدة فقط (علامة في Meta)، حتى لا تعود البيانات المحذوفة
 async function seedOnce(flag, run) {
   if (await Meta.findOne({ key: flag })) return false;
@@ -98,7 +113,11 @@ async function seedIfFirstRun() {
     }
   });
 
-  return base || rules || staff;
+  const sectors = await seedOnce('seeded-sectors', async () => {
+    if (!(await SectorPlan.exists({ key: 'main' }))) await SectorPlan.create(sectorPlanSeed);
+  });
+
+  return base || rules || staff || sectors;
 }
 
 module.exports = { seedIfFirstRun };

@@ -6,14 +6,15 @@ import AddIcon from "@mui/icons-material/Add";
 import CheckIcon from "@mui/icons-material/Check";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
-import HallDistributionCard from "./HallDistributionCard";
 
 import PageBanner from "./PageBanner";
 import EmployeesDialog from "./EmployeesDialog";
+import SectorsCard from "./SectorsCard";
 import { PageState } from "./AdminUI";
 import { useApp } from "../context/AppContext";
 import { api } from "../services/api";
-import { SHIFTS, employeesInCell, hallFor, splitNames, weekFor } from "../utils/schedule";
+import { SHIFTS, employeesInCell, splitNames, weekFor } from "../utils/schedule";
+import { HALL_LABEL, assignmentFor, compressTables } from "../utils/sectors";
 import { scheduleDayText, shareWhatsApp } from "../utils/share";
 import "./EmployeesSchedule.css";
 
@@ -37,16 +38,19 @@ const EmployeesSchedule = () => {
     const [saving, setSaving] = useState(false);
     const [meId, setMeId] = useState(readMe);
     const [empDialog, setEmpDialog] = useState(false);
+    const [plan, setPlan] = useState(null); // توزيع القطاعات
 
     const load = useCallback(async () => {
         setStatus("loading");
         try {
-            const [schedule, staff] = await Promise.all([
+            const [schedule, staff, sectorPlan] = await Promise.all([
                 api.getSchedule(),
                 api.getEmployees().catch(() => []), // قائمة الموظفين اختيارية: الجدول يعمل بدونها
+                api.getSectors().catch(() => null), // والقطاعات كذلك
             ]);
             setData(schedule);
             setEmployees(staff);
+            setPlan(sectorPlan);
             setStatus("ready");
         } catch (e) {
             setError(e.message);
@@ -70,9 +74,6 @@ const EmployeesSchedule = () => {
     const setDay = (i, k, v) => setDraft((d) => ({ ...d, days: d.days.map((r, n) => (n === i ? { ...r, [k]: v } : r)) }));
     const addDay = () => setDraft((d) => ({ ...d, days: [...d.days, { day: "", morning: "", evening: "", night: "" }] }));
     const removeDay = (i) => setDraft((d) => ({ ...d, days: d.days.filter((_, n) => n !== i) }));
-    const setLoc = (i, k, v) => setDraft((d) => ({ ...d, locations: d.locations.map((r, n) => (n === i ? { ...r, [k]: v } : r)) }));
-    const addLoc = () => setDraft((d) => ({ ...d, locations: [...d.locations, { family: "", youth: "" }] }));
-    const removeLoc = (i) => setDraft((d) => ({ ...d, locations: d.locations.filter((_, n) => n !== i) }));
 
     const save = async () => {
         setSaving(true);
@@ -100,7 +101,17 @@ const EmployeesSchedule = () => {
         () => (me && data ? weekFor(me.id, data.days, employees) : []),
         [me, data, employees]
     );
-    const myHall = me && data ? hallFor(me.id, data.locations, employees) : null;
+    // دور الموظف في يوم معيّن: مسؤول عن قطاع أو دعم وإسناد
+    const roleOn = (dayName) => {
+        if (!me || !data || !plan) return null;
+        const row = data.days.find((d) => d.day.trim() === dayName.trim());
+        const a = assignmentFor(plan, dayName, me.id, row, employees);
+        if (!a) return null;
+        return a.type === "sector"
+            ? { text: `${HALL_LABEL[a.sector.hall]} · ${a.sector.name}`, tables: compressTables(a.sector.tables), support: false }
+            : { text: "دعم وإسناد", tables: "", support: true };
+    };
+    const myRole = roleOn(todayName);
     const myToday = myWeek.find((w) => w.day.trim() === todayName);
 
     const shareMyWeek = () => {
@@ -191,8 +202,10 @@ const EmployeesSchedule = () => {
                                                     {myToday && myToday.shifts.length
                                                         ? `اليوم: ${myToday.shifts.map((s) => data.shiftLabels[s]).join(" + ")}`
                                                         : `اليوم (${todayName}) إجازة أو لا دوام لك مسجّل.`}
-                                                    {myHall && (
-                                                        <span className="fb-hall">{myHall === "family" ? "صالة العائلات" : "صالة الشباب"}</span>
+                                                    {myRole && (
+                                                        <span className={`fb-hall ${myRole.support ? "is-support" : ""}`} title={myRole.tables ? `الطاولات: ${myRole.tables}` : undefined}>
+                                                            {myRole.text}{myRole.tables ? ` (طاولات ${myRole.tables})` : ""}
+                                                        </span>
                                                     )}
                                                 </p>
                                             </div>
@@ -216,6 +229,9 @@ const EmployeesSchedule = () => {
                                                             w.shifts.map((s) => <span key={s}>{data.shiftLabels[s]}</span>)
                                                         ) : (
                                                             <span className="fb-off">إجازة</span>
+                                                        )}
+                                                        {w.shifts.length > 0 && roleOn(w.day) && (
+                                                            <em className={`fb-me-role ${roleOn(w.day).support ? "is-support" : ""}`}>{roleOn(w.day).text}</em>
                                                         )}
                                                     </div>
                                                 );
@@ -309,55 +325,24 @@ const EmployeesSchedule = () => {
                             )}
                         </div>
 
-                        {/* ---------- أماكن الدوام ---------- */}
-                        <h2 className="fb-section-title">أماكن الدوام</h2>
-
-                        {editing ? (
-                            <div className="fb-loc-edit">
-                                <div className="fb-loc-edit-head">
-                                    <span>صالة العائلات</span>
-                                    <span>صالة الشباب</span>
-                                    <span />
-                                </div>
-                                {view.locations.map((row, i) => (
-                                    <div className="fb-loc-edit-row" key={i}>
-                                        <input className="fb-cell-input" value={row.family} onChange={(e) => setLoc(i, "family", e.target.value)} aria-label="صالة العائلات" />
-                                        <input className="fb-cell-input" value={row.youth} onChange={(e) => setLoc(i, "youth", e.target.value)} aria-label="صالة الشباب" />
-                                        <button type="button" className="fb-icon-btn is-danger" onClick={() => removeLoc(i)} aria-label="حذف الصف">
-                                            <DeleteOutlinedIcon />
-                                        </button>
+                        {/* ---------- أماكن الدوام: بطاقة ثلاثية الأبعاد ---------- */}
+                        {!editing && (
+                            <>
+                                {plan ? (
+                                    <SectorsCard
+                                        plan={plan}
+                                        onPlanChange={setPlan}
+                                        scheduleDays={data.days}
+                                        employees={employees}
+                                        meId={meId}
+                                        todayName={todayName}
+                                    />
+                                ) : (
+                                    <div className="fb-state">
+                                        <p>تعذّر تحميل قطاعات الصالات. تأكد أن الباك محدّث ثم أعد المحاولة.</p>
                                     </div>
-                                ))}
-                                <button type="button" className="fb-add-row" onClick={addLoc}>
-                                    <AddIcon /> إضافة صف
-                                </button>
-                            </div>
-                        ) : (
-                            // <div className="fb-locations">
-                            //     <div className="fb-loc-card">
-                            //         <h3>صالة العائلات</h3>
-                            //         <div className="fb-chips">
-                            //             {view.locations.filter((l) => l.family).map((l, i) => (
-                            //                 <span className={`fb-chip ${me && employeesInCell(l.family, employees).has(me.id) ? "is-me" : ""}`} key={i}>{l.family}</span>
-                            //             ))}
-                            //         </div>
-                            //     </div>
-                            //     <div className="fb-loc-card">
-                            //         <h3>صالة الشباب</h3>
-                            //         <div className="fb-chips">
-                            //             {view.locations.filter((l) => l.youth).map((l, i) => (
-                            //                 <span className={`fb-chip ${me && employeesInCell(l.youth, employees).has(me.id) ? "is-me" : ""}`} key={i}>{l.youth}</span>
-                            //             ))}
-                            //         </div>
-                            //     </div>
-                            // </div>
-                            <HallDistributionCard
-                                locations={view.locations}
-                                employees={employees}
-                                me={me}
-                                isAdmin={isAdmin}
-                                notify={notify}
-                            />
+                                )}
+                            </>
                         )}
 
                         {/* ---------- شريط الحفظ ---------- */}
