@@ -49,7 +49,8 @@ const EmployeesSchedule = () => {
                 api.getSectors().catch(() => null), // والقطاعات كذلك
             ]);
             setData(schedule);
-            setEmployees(staff);
+            // نتجاهل أي سجل موظف ناقص (بلا معرّف أو اسم) حتى لا ينهار عرض الصفحة
+            setEmployees(staff.filter((e) => e && e.id && typeof e.name === "string"));
             setPlan(sectorPlan);
             setStatus("ready");
         } catch (e) {
@@ -197,7 +198,7 @@ const EmployeesSchedule = () => {
                                     <>
                                         <div className="fb-me-head">
                                             <div>
-                                                <h2>جدولك يا {me.name.split(" ")[0]}</h2>
+                                                <h2>جدولك يا {(me.name || "").split(" ")[0]}</h2>
                                                 <p>
                                                     {myToday && myToday.shifts.length
                                                         ? `اليوم: ${myToday.shifts.map((s) => data.shiftLabels[s]).join(" + ")}`

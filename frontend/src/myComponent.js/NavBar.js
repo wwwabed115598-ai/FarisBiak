@@ -129,7 +129,7 @@ export default function Navbar() {
                 <Box className="drawer-content">
                     <Box className="drawer-header">
                         <Link to="/" className="navbar-brand" onClick={closeDrawer}>
-                            <Box className="brand-icon">ف</Box>
+                            <Box className="brand-icon">F</Box>
                             <Box className="brand-text">
                                 <Typography className="brand-name">فارس بيك</Typography>
                                 <Typography className="brand-subtitle">نظام الموظفين</Typography>

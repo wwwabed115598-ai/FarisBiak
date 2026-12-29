@@ -1,5 +1,5 @@
 /* فارس بيك: تخزين مؤقت يجعل الموقع يفتح بسرعة وحتى بدون إنترنت (قراءة آخر بيانات شاهدتها) */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `faris-shell-${VERSION}`;
 const STATIC = `faris-static-${VERSION}`;
 const API = `faris-api-${VERSION}`;
@@ -70,6 +70,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   if (url.pathname.startsWith('/api/auth')) return; // لا نخزّن أي شيء متعلق بالدخول
+  // صور الوجبات: معرّفها ثابت ولا يتغيّر محتواها، فنخزّنها ولا نسأل الشبكة مجدداً
+  if (url.pathname.startsWith('/api/images/')) return event.respondWith(cacheFirst(req));
   if (url.pathname.startsWith('/api/')) return event.respondWith(apiStrategy(event));
 
   if (req.mode === 'navigate') return event.respondWith(navigation(req));

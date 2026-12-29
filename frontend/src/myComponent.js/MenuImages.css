@@ -1,0 +1,142 @@
+/* ---------- صورة الوجبة: مصغّرة في العنوان، وكبيرة بجانب النص عند الفتح ---------- */
+.fb-meal-thumb {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 16px;
+  background: var(--fb-paper);
+}
+
+/* النص والصورة جنباً إلى جنب */
+.fb-meal-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.fb-meal-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.fb-meal-photo {
+  flex: 0 0 220px;
+  width: 220px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+  background: var(--fb-paper);
+}
+
+/* ---------- اختيار الصورة داخل نموذج الإدارة ---------- */
+.fb-img-picker {
+  display: grid;
+  gap: 10px;
+}
+
+.fb-img-drop {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-height: 140px;
+  padding: 18px;
+  border: 1.5px dashed #cdbfb9;
+  border-radius: 16px;
+  background: var(--fb-paper);
+  color: var(--fb-ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.fb-img-drop:hover,
+.fb-img-drop:focus-within {
+  border-color: var(--fb-red);
+  background: var(--fb-red-soft);
+  color: var(--fb-red-deep);
+}
+
+.fb-img-drop svg {
+  font-size: 34px;
+}
+
+.fb-img-drop small {
+  color: var(--fb-muted);
+  font-weight: 400;
+}
+
+.fb-img-drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fb-img-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fb-img-preview img {
+  flex: 0 0 150px;
+  width: 150px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--fb-paper);
+}
+
+.fb-img-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.fb-img-actions .fb-btn {
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+.fb-img-busy {
+  color: var(--fb-muted);
+  font-size: 13.5px;
+}
+
+@media (max-width: 600px) {
+  .fb-meal-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+
+  /* تبقى الصورة بجانب النص، لكن أصغر */
+  .fb-meal-body {
+    gap: 12px;
+  }
+
+  .fb-meal-photo {
+    flex-basis: 38%;
+    width: 38%;
+  }
+
+  .fb-img-preview img {
+    flex-basis: 110px;
+    width: 110px;
+  }
+}
+
+/* على شاشات الهواتف الضيقة جداً فقط تنزل الصورة فوق النص */
+@media (max-width: 380px) {
+  .fb-meal-body {
+    flex-direction: column;
+  }
+
+  .fb-meal-photo {
+    flex-basis: auto;
+    width: 100%;
+  }
+}

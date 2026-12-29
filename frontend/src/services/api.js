@@ -1,4 +1,5 @@
 const BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+export const imageUrl = (id) => `${BASE}/images/${id}`;
 const TOKEN_KEY = 'faris_admin_token';
 
 export class ApiError extends Error {
@@ -90,5 +91,23 @@ export const api = {
   deleteFeedback: (id) => request(`/feedback/${id}`, { method: 'DELETE', auth: true }),
   getSectors: () => request('/sectors'),
   saveSectors: (data) => request('/sectors', { method: 'PUT', body: data, auth: true }),
-    
+  uploadImage: async (blob) => {
+    let res;
+    try {
+      res = await fetch(`${BASE}/images`, {
+        method: 'POST',
+        headers: { 'Content-Type': blob.type, Authorization: `Bearer ${getToken()}` },
+        body: blob,
+      });
+    } catch {
+      throw new ApiError('تعذّر الاتصال بالخادم. تأكد أنه يعمل ثم حاول مرة أخرى.', 0);
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      if (res.status === 401) onUnauthorized();
+      throw new ApiError((data && data.error) || 'تعذّر رفع الصورة', res.status);
+    }
+    return data; // { id }
+  },
+  deleteImage: (id) => request(`/images/${id}`, { method: 'DELETE', auth: true }),
 };

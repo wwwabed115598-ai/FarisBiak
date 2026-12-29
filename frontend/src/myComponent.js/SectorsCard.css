@@ -1,6 +1,7 @@
 /* ---------- البطاقة ثلاثية الأبعاد ---------- */
 .fb-flip {
   perspective: 1800px;
+  margin-top: 48px;
   margin-bottom: 8px;
 }
 
