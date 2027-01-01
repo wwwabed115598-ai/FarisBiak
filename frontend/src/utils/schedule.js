@@ -1,6 +1,6 @@
-/* منطق ربط الموظف بالجدول: الجدول يكتب الأسماء مختصرة أحياناً (إبراهيم، الشوربجي، عماد) */
+/* منطق الجدول: تحويل بيانات الباك، وربط الموظف بالجدول (الأسماء مختصرة أحياناً: إبراهيم، الشوربجي، عماد) */
 
-export const SHIFTS = ["morning", "evening", "night"];
+export const MAX_SHIFTS = 6;
 
 export const normalize = (s = "") =>
     s
@@ -13,7 +13,49 @@ export const normalize = (s = "") =>
         .toLowerCase();
 
 export const splitNames = (text = "") =>
-    text.split(/\s*[-–—]\s*/).map((s) => s.trim()).filter(Boolean);
+    (text || "").split(/\s*[-–—]\s*/).map((s) => s.trim()).filter(Boolean);
+
+export const newShiftCode = () => `s${Math.random().toString(36).slice(2, 8)}`;
+
+/*
+  الشكل الداخلي للجدول في الواجهة:
+    shifts: [{ code, label, support }]
+    days:   [{ day, [code]: "أسماء مفصولة بـ -" }]   (اسم الوردية كمفتاح مباشر في اليوم)
+  والباك يحفظ أسماء اليوم في slots، فنحوّل ذهاباً وإياباً هنا.
+*/
+export function fromApi(data) {
+    // شكل قديم (ثلاث ورديات ثابتة): قد يصل من باك لم يُحدَّث بعد، أو من نسخة مخزّنة على الجهاز
+    if (!Array.isArray(data.shifts) && data.shiftLabels) {
+        const codes = ["morning", "evening", "night"];
+        return {
+            shifts: codes.map((code) => ({ code, label: data.shiftLabels[code] || "", support: code === "morning" })),
+            days: data.days.map((d) => ({ day: d.day, morning: d.morning || "", evening: d.evening || "", night: d.night || "" })),
+            locations: data.locations || [],
+        };
+    }
+
+    const shifts = data.shifts.map((s) => ({ code: s.code, label: s.label, support: Boolean(s.support) }));
+    const days = data.days.map((d) => {
+        const row = { day: d.day };
+        shifts.forEach((s) => {
+            const slot = (d.slots || []).find((x) => x.shift === s.code);
+            row[s.code] = slot ? slot.names : "";
+        });
+        return row;
+    });
+    return { shifts, days, locations: data.locations || [] };
+}
+
+export function toApi(model) {
+    return {
+        shifts: model.shifts.map((s) => ({ code: s.code, label: s.label, support: s.support })),
+        days: model.days.map((row) => ({
+            day: row.day,
+            slots: model.shifts.map((s) => ({ shift: s.code, names: row[s.code] || "" })),
+        })),
+        locations: model.locations || [],
+    };
+}
 
 /*
   يعيد مجموعة الموظفين المذكورين في خلية.
@@ -40,19 +82,10 @@ export function employeesInCell(text, employees) {
     return found;
 }
 
-/* ورديات الموظف في كل أيام الجدول: [{ day, shifts: ["morning", ...] }] */
-export function weekFor(employeeId, days, employees) {
+/* ورديات الموظف في كل أيام الجدول: [{ day, shifts: [code, ...] }] */
+export function weekFor(employeeId, days, employees, shiftCodes) {
     return days.map((row) => ({
         day: row.day,
-        shifts: SHIFTS.filter((s) => employeesInCell(row[s], employees).has(employeeId)),
+        shifts: shiftCodes.filter((code) => employeesInCell(row[code], employees).has(employeeId)),
     }));
-}
-
-/* في أي صالة يعمل الموظف: "family" أو "youth" أو null */
-export function hallFor(employeeId, locations, employees) {
-    for (const row of locations) {
-        if (employeesInCell(row.family, employees).has(employeeId)) return "family";
-        if (employeesInCell(row.youth, employees).has(employeeId)) return "youth";
-    }
-    return null;
 }

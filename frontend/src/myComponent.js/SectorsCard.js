@@ -11,7 +11,6 @@ import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 
 import { useApp } from "../context/AppContext";
 import { api } from "../services/api";
-import { employeesInCell } from "../utils/schedule";
 import {
     HALL_LABEL,
     HALL_ORDER,
@@ -21,6 +20,7 @@ import {
     onDutyIds,
     parseTables,
     sortTables,
+    supportIdsFromShifts,
 } from "../utils/sectors";
 import "./SectorsCard.css";
 
@@ -95,7 +95,7 @@ function SectorsDialog({ open, sectors, onClose, onApply }) {
 }
 
 /* ---------- البطاقة المقلوبة ---------- */
-export default function SectorsCard({ plan, onPlanChange, scheduleDays, employees, meId, todayName }) {
+export default function SectorsCard({ plan, onPlanChange, scheduleDays, shifts, employees, meId, todayName }) {
     const { isAdmin, notify } = useApp();
     const [flipped, setFlipped] = useState(false);
     const [draft, setDraft] = useState(null);
@@ -125,8 +125,11 @@ export default function SectorsCard({ plan, onPlanChange, scheduleDays, employee
     const empById = useMemo(() => new Map(employees.map((e) => [e.id, e])), [employees]);
     const dayRow = scheduleDays.find((d) => d.day.trim() === dayName);
     const dayPlan = view.days.find((d) => d.day.trim() === dayName) || { assign: [], support: [] };
-    const onDuty = useMemo(() => onDutyIds(dayRow, employees), [dayRow, employees]);
-    const morningIds = useMemo(() => (dayRow ? [...employeesInCell(dayRow.morning, employees)] : []), [dayRow, employees]);
+    const shiftCodes = useMemo(() => shifts.map((s) => s.code), [shifts]);
+    const supportCodes = useMemo(() => shifts.filter((s) => s.support).map((s) => s.code), [shifts]);
+    const onDuty = useMemo(() => onDutyIds(dayRow, employees, shiftCodes), [dayRow, employees, shiftCodes]);
+    // موظفو ورديات «دعم وإسناد» (تحددها الإدارة من الجدول) يدخلون الدعم تلقائياً
+    const autoIds = useMemo(() => [...supportIdsFromShifts(dayRow, employees, supportCodes)], [dayRow, employees, supportCodes]);
 
     const holderOf = (code) => {
         const a = dayPlan.assign.find((x) => x.sector === code);
@@ -200,7 +203,7 @@ export default function SectorsCard({ plan, onPlanChange, scheduleDays, employee
     });
 
     const manualSupport = dayPlan.support.filter((id) => empById.has(id));
-    const autoSupport = morningIds.filter((id) => !holders.has(id) && !dayPlan.support.includes(id));
+    const autoSupport = autoIds.filter((id) => !holders.has(id) && !dayPlan.support.includes(id));
 
     const option = (e, current) => (
         <option key={e.id} value={e.id} disabled={usedIds.has(e.id) && e.id !== current}>
@@ -348,14 +351,14 @@ export default function SectorsCard({ plan, onPlanChange, scheduleDays, employee
                     {/* ---------- الدعم والإسناد ---------- */}
                     <section className="fb-sc-support" aria-label="الدعم والإسناد">
                         <h4>الدعم والإسناد</h4>
-                        <p>موظفو الوردية الصباحية يعملون دعماً وإسناداً تلقائياً، ويمكن للإدارة إضافة غيرهم.</p>
+                        <p>موظفو الورديات المعلَّمة «دعم وإسناد» في الجدول يظهرون هنا تلقائياً، ويمكن للإدارة إضافة غيرهم.</p>
 
                         {editing ? (
                             <div className="fb-sc-chips">
                                 {employees.filter((e) => !holders.has(e.id)).map((e) => (
                                     <button type="button" key={e.id} className={dayPlan.support.includes(e.id) ? "is-on" : ""} onClick={() => toggleSupport(e.id)} aria-pressed={dayPlan.support.includes(e.id)}>
                                         {e.name}
-                                        {morningIds.includes(e.id) && <small>صباحي</small>}
+                                        {autoIds.includes(e.id) && <small>تلقائي</small>}
                                     </button>
                                 ))}
                             </div>
@@ -365,7 +368,7 @@ export default function SectorsCard({ plan, onPlanChange, scheduleDays, employee
                             <div className="fb-sc-chips is-static">
                                 {manualSupport.map((id) => <span key={id}>{empById.get(id).name}</span>)}
                                 {autoSupport.filter((id) => empById.has(id)).map((id) => (
-                                    <span key={id}>{empById.get(id).name}<small>صباحي</small></span>
+                                    <span key={id}>{empById.get(id).name}<small>تلقائي</small></span>
                                 ))}
                             </div>
                         )}

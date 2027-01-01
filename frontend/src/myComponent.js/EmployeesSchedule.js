@@ -10,13 +10,14 @@ import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import PageBanner from "./PageBanner";
 import EmployeesDialog from "./EmployeesDialog";
 import SectorsCard from "./SectorsCard";
-import { PageState } from "./AdminUI";
+import { ConfirmDialog, PageState } from "./AdminUI";
 import { useApp } from "../context/AppContext";
 import { api } from "../services/api";
-import { SHIFTS, employeesInCell, splitNames, weekFor } from "../utils/schedule";
+import { MAX_SHIFTS, employeesInCell, fromApi, newShiftCode, splitNames, toApi, weekFor } from "../utils/schedule";
 import { HALL_LABEL, assignmentFor, compressTables } from "../utils/sectors";
 import { scheduleDayText, shareWhatsApp } from "../utils/share";
 import "./EmployeesSchedule.css";
+import "./ScheduleShifts.css";
 
 const WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 const ME_KEY = "faris_me";
@@ -39,6 +40,7 @@ const EmployeesSchedule = () => {
     const [meId, setMeId] = useState(readMe);
     const [empDialog, setEmpDialog] = useState(false);
     const [plan, setPlan] = useState(null); // توزيع القطاعات
+    const [shiftToDelete, setShiftToDelete] = useState(null);
 
     const load = useCallback(async () => {
         setStatus("loading");
@@ -48,7 +50,7 @@ const EmployeesSchedule = () => {
                 api.getEmployees().catch(() => []), // قائمة الموظفين اختيارية: الجدول يعمل بدونها
                 api.getSectors().catch(() => null), // والقطاعات كذلك
             ]);
-            setData(schedule);
+            setData(fromApi(schedule));
             // نتجاهل أي سجل موظف ناقص (بلا معرّف أو اسم) حتى لا ينهار عرض الصفحة
             setEmployees(staff.filter((e) => e && e.id && typeof e.name === "string"));
             setPlan(sectorPlan);
@@ -64,6 +66,8 @@ const EmployeesSchedule = () => {
 
     const editing = draft !== null;
     const view = draft || data;
+    const shifts = view ? view.shifts : [];
+    const labelOf = (code) => ((data && data.shifts.find((s) => s.code === code)) || {}).label || "";
 
     const me = employees.find((e) => e.id === meId) || null;
     const chooseMe = (id) => { setMeId(id); writeMe(id); };
@@ -71,20 +75,56 @@ const EmployeesSchedule = () => {
     const startEdit = () => setDraft(JSON.parse(JSON.stringify(data)));
     const cancelEdit = () => setDraft(null);
 
-    const setLabel = (k, v) => setDraft((d) => ({ ...d, shiftLabels: { ...d.shiftLabels, [k]: v } }));
+    /* ---------- الورديات: إضافة وحذف وتعديل الموعد ---------- */
+    const setShift = (code, patch) =>
+        setDraft((d) => ({ ...d, shifts: d.shifts.map((sh) => (sh.code === code ? { ...sh, ...patch } : sh)) }));
+    const addShift = () =>
+        setDraft((d) => {
+            if (d.shifts.length >= MAX_SHIFTS) return d;
+            const code = newShiftCode();
+            return {
+                ...d,
+                shifts: [...d.shifts, { code, label: "", support: false }],
+                days: d.days.map((r) => ({ ...r, [code]: "" })),
+            };
+        });
+    const dropShift = (code) =>
+        setDraft((d) => ({
+            ...d,
+            shifts: d.shifts.filter((sh) => sh.code !== code),
+            days: d.days.map((r) => {
+                const { [code]: removed, ...rest } = r;
+                return rest;
+            }),
+        }));
+    // إن كانت الوردية فيها أسماء نسأل قبل الحذف، وإن كانت فارغة نحذفها مباشرة
+    const askRemoveShift = (sh) => {
+        if (draft.days.some((r) => (r[sh.code] || "").trim())) setShiftToDelete(sh);
+        else dropShift(sh.code);
+    };
+    const confirmRemoveShift = () => {
+        dropShift(shiftToDelete.code);
+        setShiftToDelete(null);
+    };
+
     const setDay = (i, k, v) => setDraft((d) => ({ ...d, days: d.days.map((r, n) => (n === i ? { ...r, [k]: v } : r)) }));
-    const addDay = () => setDraft((d) => ({ ...d, days: [...d.days, { day: "", morning: "", evening: "", night: "" }] }));
+    const addDay = () =>
+        setDraft((d) => {
+            const blank = { day: "" };
+            d.shifts.forEach((sh) => { blank[sh.code] = ""; });
+            return { ...d, days: [...d.days, blank] };
+        });
     const removeDay = (i) => setDraft((d) => ({ ...d, days: d.days.filter((_, n) => n !== i) }));
 
     const save = async () => {
         setSaving(true);
         try {
-            const saved = await api.saveSchedule({
-                shiftLabels: draft.shiftLabels,
-                days: draft.days,
-                locations: draft.locations,
-            });
-            setData(saved);
+            if (draft.shifts.some((sh) => !sh.label.trim())) {
+                notify("اكتب موعد كل وردية قبل الحفظ", "error");
+                return;
+            }
+            const saved = await api.saveSchedule(toApi(draft));
+            setData(fromApi(saved));
             setDraft(null);
             notify("تم حفظ جدول الدوام");
         } catch (e) {
@@ -99,14 +139,15 @@ const EmployeesSchedule = () => {
 
     /* ---------- جدولي ---------- */
     const myWeek = useMemo(
-        () => (me && data ? weekFor(me.id, data.days, employees) : []),
+        () => (me && data ? weekFor(me.id, data.days, employees, data.shifts.map((sh) => sh.code)) : []),
         [me, data, employees]
     );
     // دور الموظف في يوم معيّن: مسؤول عن قطاع أو دعم وإسناد
     const roleOn = (dayName) => {
         if (!me || !data || !plan) return null;
         const row = data.days.find((d) => d.day.trim() === dayName.trim());
-        const a = assignmentFor(plan, dayName, me.id, row, employees);
+        const supportCodes = data.shifts.filter((sh) => sh.support).map((sh) => sh.code);
+        const a = assignmentFor(plan, dayName, me.id, row, employees, supportCodes);
         if (!a) return null;
         return a.type === "sector"
             ? { text: `${HALL_LABEL[a.sector.hall]} · ${a.sector.name}`, tables: compressTables(a.sector.tables), support: false }
@@ -118,7 +159,7 @@ const EmployeesSchedule = () => {
     const shareMyWeek = () => {
         const lines = [`📅 جدول ${me.name} - مطعم فارس بيك`, ""];
         myWeek.forEach((w) => {
-            lines.push(`${w.day}: ${w.shifts.length ? w.shifts.map((s) => data.shiftLabels[s]).join(" + ") : "إجازة"}`);
+            lines.push(`${w.day}: ${w.shifts.length ? w.shifts.map((code) => labelOf(code)).join(" + ") : "إجازة"}`);
         });
         shareWhatsApp(lines.join("\n"));
     };
@@ -133,7 +174,7 @@ const EmployeesSchedule = () => {
                 description="من يداوم اليوم، وورديات الأسبوع، وأماكن الدوام في الصالات."
             >
                 {status === "ready" && !editing && todayRow && (
-                    <button type="button" className="fb-btn fb-btn-light" onClick={() => shareWhatsApp(scheduleDayText(todayRow, data.shiftLabels))}>
+                    <button type="button" className="fb-btn fb-btn-light" onClick={() => shareWhatsApp(scheduleDayText(todayRow, data.shifts))}>
                         <WhatsAppIcon /> مشاركة دوام اليوم
                     </button>
                 )}
@@ -162,14 +203,14 @@ const EmployeesSchedule = () => {
 
                                 {todayRow ? (
                                     <div className="fb-today-shifts">
-                                        {SHIFTS.map((s) => (
-                                            <div className="fb-today-shift" key={s}>
-                                                <div className="fb-shift-time">{data.shiftLabels[s]}</div>
+                                        {data.shifts.map((sh) => (
+                                            <div className="fb-today-shift" key={sh.code}>
+                                                <div className="fb-shift-time">{sh.label}</div>
                                                 <div className="fb-chips">
-                                                    {splitNames(todayRow[s]).map((n, i) => (
+                                                    {splitNames(todayRow[sh.code]).map((n, i) => (
                                                         <span className="fb-chip" key={`${n}-${i}`}>{n}</span>
                                                     ))}
-                                                    {!splitNames(todayRow[s]).length && <span className="fb-empty">لا أحد</span>}
+                                                    {!splitNames(todayRow[sh.code]).length && <span className="fb-empty">لا أحد</span>}
                                                 </div>
                                             </div>
                                         ))}
@@ -201,7 +242,7 @@ const EmployeesSchedule = () => {
                                                 <h2>جدولك يا {(me.name || "").split(" ")[0]}</h2>
                                                 <p>
                                                     {myToday && myToday.shifts.length
-                                                        ? `اليوم: ${myToday.shifts.map((s) => data.shiftLabels[s]).join(" + ")}`
+                                                        ? `اليوم: ${myToday.shifts.map((code) => labelOf(code)).join(" + ")}`
                                                         : `اليوم (${todayName}) إجازة أو لا دوام لك مسجّل.`}
                                                     {myRole && (
                                                         <span className={`fb-hall ${myRole.support ? "is-support" : ""}`} title={myRole.tables ? `الطاولات: ${myRole.tables}` : undefined}>
@@ -227,7 +268,7 @@ const EmployeesSchedule = () => {
                                                     <div className={`fb-me-day ${isToday ? "is-today" : ""} ${w.shifts.length ? "" : "is-off"}`} key={w.day}>
                                                         <strong>{w.day}</strong>
                                                         {w.shifts.length ? (
-                                                            w.shifts.map((s) => <span key={s}>{data.shiftLabels[s]}</span>)
+                                                            w.shifts.map((code) => <span key={code}>{labelOf(code)}</span>)
                                                         ) : (
                                                             <span className="fb-off">إجازة</span>
                                                         )}
@@ -246,20 +287,54 @@ const EmployeesSchedule = () => {
                         {/* ---------- ورديات الأسبوع ---------- */}
                         <h2 className="fb-section-title">ورديات الأسبوع</h2>
 
-                        <div className={`fb-roster ${editing ? "is-editing" : ""}`}>
+                        {editing && (
+                            <div className="fb-shift-toolbar">
+                                <button type="button" className="fb-btn fb-btn-ghost" onClick={addShift} disabled={shifts.length >= MAX_SHIFTS}>
+                                    <AddIcon /> إضافة وردية
+                                </button>
+                                <p>
+                                    وردية «دعم وإسناد»: يُضاف موظفوها تلقائياً إلى الدعم والإسناد في أماكن الدوام.
+                                    {shifts.length >= MAX_SHIFTS ? ` (الحد الأقصى ${MAX_SHIFTS} ورديات)` : ""}
+                                </p>
+                            </div>
+                        )}
+
+                        <div className={`fb-roster ${editing ? "is-editing" : ""}`} style={{ "--cols": shifts.length }}>
                             <div className="fb-roster-head">
                                 <div>اليوم</div>
-                                {SHIFTS.map((s) => (
-                                    <div key={s}>
+                                {shifts.map((sh) => (
+                                    <div key={sh.code}>
                                         {editing ? (
-                                            <input
-                                                className="fb-head-input"
-                                                value={view.shiftLabels[s]}
-                                                onChange={(e) => setLabel(s, e.target.value)}
-                                                aria-label="وقت الوردية"
-                                            />
+                                            <>
+                                                <input
+                                                    className="fb-head-input"
+                                                    value={sh.label}
+                                                    maxLength={100}
+                                                    onChange={(e) => setShift(sh.code, { label: e.target.value })}
+                                                    placeholder="مثال: من الساعة 4 مساءً إلى 12 ليلاً"
+                                                    aria-label="موعد الوردية"
+                                                />
+                                                <div className="fb-head-tools">
+                                                    <label className="fb-head-check">
+                                                        <input type="checkbox" checked={sh.support} onChange={(e) => setShift(sh.code, { support: e.target.checked })} />
+                                                        دعم وإسناد
+                                                    </label>
+                                                    <button
+                                                        type="button"
+                                                        className="fb-icon-btn is-danger"
+                                                        onClick={() => askRemoveShift(sh)}
+                                                        disabled={shifts.length <= 1}
+                                                        aria-label="حذف الوردية"
+                                                    >
+                                                        <DeleteOutlinedIcon />
+                                                    </button>
+                                                </div>
+                                            </>
                                         ) : (
-                                            view.shiftLabels[s]
+                                            <>
+                                                {sh.label}
+                                                {sh.support && <small className="fb-head-tag">دعم وإسناد</small>}
+                                            </>
                                         )}
                                     </div>
                                 ))}
@@ -291,24 +366,24 @@ const EmployeesSchedule = () => {
                                             )}
                                         </div>
 
-                                        {SHIFTS.map((s) => (
+                                        {shifts.map((sh) => (
                                             <div
-                                                className={`fb-cell ${!editing && mineInCell(row, s) ? "is-mine" : ""}`}
-                                                data-label={view.shiftLabels[s]}
-                                                key={s}
+                                                className={`fb-cell ${!editing && mineInCell(row, sh.code) ? "is-mine" : ""}`}
+                                                data-label={sh.label}
+                                                key={sh.code}
                                             >
                                                 {editing ? (
                                                     <textarea
                                                         className="fb-cell-input"
                                                         rows={3}
-                                                        value={row[s]}
-                                                        onChange={(e) => setDay(i, s, e.target.value)}
+                                                        value={row[sh.code] || ""}
+                                                        onChange={(e) => setDay(i, sh.code, e.target.value)}
                                                         placeholder="الأسماء مفصولة بـ  -"
-                                                        aria-label={`موظفو ${view.shiftLabels[s]}`}
+                                                        aria-label={`موظفو ${sh.label}`}
                                                     />
                                                 ) : (
                                                     <div className="fb-chips">
-                                                        {splitNames(row[s]).map((n, k) => (
+                                                        {splitNames(row[sh.code]).map((n, k) => (
                                                             <span className="fb-chip" key={`${n}-${k}`}>{n}</span>
                                                         ))}
                                                     </div>
@@ -334,6 +409,7 @@ const EmployeesSchedule = () => {
                                         plan={plan}
                                         onPlanChange={setPlan}
                                         scheduleDays={data.days}
+                                        shifts={data.shifts}
                                         employees={employees}
                                         meId={meId}
                                         todayName={todayName}
@@ -361,6 +437,15 @@ const EmployeesSchedule = () => {
                     </>
                 )}
             </PageState>
+
+            <ConfirmDialog
+                open={Boolean(shiftToDelete)}
+                title="حذف الوردية؟"
+                message={shiftToDelete ? `ستُحذف وردية «${shiftToDelete.label || "بدون موعد"}» مع كل الأسماء المسجّلة فيها في جميع الأيام. لا يتم الحذف نهائياً إلا عند الضغط على «حفظ التعديلات».` : ""}
+                confirmLabel="حذف الوردية"
+                onConfirm={confirmRemoveShift}
+                onClose={() => setShiftToDelete(null)}
+            />
 
             <EmployeesDialog
                 open={empDialog}

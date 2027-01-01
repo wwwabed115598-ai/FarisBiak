@@ -1,4 +1,4 @@
-import { SHIFTS, employeesInCell } from "./schedule";
+import { employeesInCell } from "./schedule";
 
 export const HALL_ORDER = ["youth", "family"];
 export const HALL_LABEL = { youth: "صالة الشباب", family: "صالة العائلات" };
@@ -68,8 +68,15 @@ export function normalizePlan(plan, dayNames, employees) {
     return { sectors: plan.sectors.map((s) => ({ ...s, tables: [...s.tables] })), days };
 }
 
-/* دور الموظف في يوم معيّن: مسؤول عن قطاع، أو دعم وإسناد (يدوي، أو تلقائي لموظفي الصباح) */
-export function assignmentFor(plan, dayName, empId, scheduleRow, employees) {
+/* موظفو ورديات «دعم وإسناد» في يوم معيّن (تلقائياً من الجدول) */
+export function supportIdsFromShifts(scheduleRow, employees, supportCodes) {
+    const ids = new Set();
+    if (scheduleRow) supportCodes.forEach((code) => employeesInCell(scheduleRow[code], employees).forEach((id) => ids.add(id)));
+    return ids;
+}
+
+/* دور الموظف في يوم معيّن: مسؤول عن قطاع، أو دعم وإسناد (يدوي، أو تلقائي من ورديات الدعم) */
+export function assignmentFor(plan, dayName, empId, scheduleRow, employees, supportCodes = []) {
     if (!plan || !empId) return null;
     const day = plan.days.find((d) => d.day.trim() === dayName.trim());
     if (day) {
@@ -78,14 +85,14 @@ export function assignmentFor(plan, dayName, empId, scheduleRow, employees) {
         if (sector) return { type: "sector", sector };
         if (day.support.includes(empId)) return { type: "support" };
     }
-    if (scheduleRow && employeesInCell(scheduleRow.morning, employees).has(empId)) return { type: "support", auto: true };
+    if (supportIdsFromShifts(scheduleRow, employees, supportCodes).has(empId)) return { type: "support", auto: true };
     return null;
 }
 
 /* كل من يداوم في اليوم (أي وردية) */
-export function onDutyIds(scheduleRow, employees) {
+export function onDutyIds(scheduleRow, employees, shiftCodes) {
     const ids = new Set();
     if (!scheduleRow) return ids;
-    SHIFTS.forEach((s) => employeesInCell(scheduleRow[s], employees).forEach((id) => ids.add(id)));
+    shiftCodes.forEach((code) => employeesInCell(scheduleRow[code], employees).forEach((id) => ids.add(id)));
     return ids;
 }

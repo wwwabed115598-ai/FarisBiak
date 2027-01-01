@@ -5,6 +5,7 @@ const Meta = require('./models/Meta');
 const Instruction = require('./models/Instruction');
 const Employee = require('./models/Employee');
 const SectorPlan = require('./models/SectorPlan');
+const { legacyToNew } = require('./lib/scheduleMigrate');
 const instructionsSeed = require('./data/instructions.seed.json');
 
 const scheduleSeed = {
@@ -30,6 +31,14 @@ const scheduleSeed = {
     { family: 'عماد موسى', youth: '' },
   ],
 };
+
+// نحوّل الجدول الأولي إلى البنية الجديدة: ورديات مرنة + أسماء كل وردية في slots
+{
+  const converted = legacyToNew(scheduleSeed);
+  scheduleSeed.shifts = converted.shifts;
+  scheduleSeed.days = converted.days;
+  delete scheduleSeed.shiftLabels;
+}
 
 const announcementsSeed = [
   {
@@ -86,6 +95,17 @@ const sectorPlanSeed = {
   days: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'].map((day) => ({ day, assign: [], support: [] })),
 };
 
+// يحوّل جدولاً محفوظاً بالبنية القديمة إلى الجديدة. آمن للتكرار.
+async function migrateSchedule() {
+  const col = Schedule.collection; // نقرأ المستند الخام لأن البنية القديمة لم تعد في النموذج
+  const doc = await col.findOne({ key: 'main' });
+  const update = legacyToNew(doc);
+  if (!update) return false;
+  await col.updateOne({ _id: doc._id }, { $set: update, $unset: { shiftLabels: '' } });
+  console.log('تم تحديث بنية جدول الدوام إلى الورديات المرنة.');
+  return true;
+}
+
 // كل مجموعة بيانات تُعبّأ مرة واحدة فقط (علامة في Meta)، حتى لا تعود البيانات المحذوفة
 async function seedOnce(flag, run) {
   if (await Meta.findOne({ key: flag })) return false;
@@ -95,6 +115,8 @@ async function seedOnce(flag, run) {
 }
 
 async function seedIfFirstRun() {
+  await migrateSchedule();
+
   const base = await seedOnce('seeded', async () => {
     if (!(await Schedule.exists({ key: 'main' }))) await Schedule.create(scheduleSeed);
     if ((await Announcement.estimatedDocumentCount()) === 0) await Announcement.insertMany(announcementsSeed);

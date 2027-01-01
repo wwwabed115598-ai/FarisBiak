@@ -4,11 +4,12 @@ export function shareWhatsApp(text) {
     window.open(url, "_blank", "noopener,noreferrer");
 }
 
-export function scheduleDayText(row, labels) {
+/* shifts: قائمة الورديات [{ code, label }] */
+export function scheduleDayText(row, shifts) {
     const lines = [`📅 دوام يوم ${row.day} - مطعم فارس بيك`, ""];
-    ["morning", "evening", "night"].forEach((s) => {
-        lines.push(`🕘 ${labels[s]}`);
-        lines.push(row[s] ? row[s] : "لا أحد");
+    shifts.forEach((s) => {
+        lines.push(`🕘 ${s.label}`);
+        lines.push(row[s.code] ? row[s.code] : "لا أحد");
         lines.push("");
     });
     return lines.join("\n").trim();
